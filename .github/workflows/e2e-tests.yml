@@ -1,0 +1,35 @@
+name: E2E Tests on Server
+
+on:
+  push:
+    branches: [ fixes, main ]
+  workflow_dispatch:
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute E2E tests on remote server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: genaicrew.com
+          username: student9
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "=== Connecting to server and running E2E tests ==="
+            cd /home/student9/minimal-demo
+
+            echo "=== Pulling latest changes ==="
+            git fetch origin
+            git checkout fixes
+            git pull origin fixes
+
+            echo "=== Installing dependencies ==="
+            source .venv/bin/activate
+            npm ci
+
+            echo "=== Running Playwright E2E tests ==="
+            npm test
+
+            echo "=== Tests completed ==="
+            echo "Report available at: https://student9.genaicrew.com/playwright/"
